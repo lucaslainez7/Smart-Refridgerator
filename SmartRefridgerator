@@ -1,0 +1,536 @@
+import java.awt.Desktop;
+import java.net.URI;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.Scanner;
+
+public class SmartRefrigeratorAI {
+
+    static Scanner input = new Scanner(System.in);
+
+    static ArrayList<Food> inventory = new ArrayList<>();
+    static ArrayList<String> groceryList = new ArrayList<>();
+
+    static String[] categories = {
+            "Dairy",
+            "Meat and Seafood",
+            "Vegetables",
+            "Fruits",
+            "Grains",
+            "Beverages",
+            "Snacks",
+            "Frozen Foods",
+            "Other"
+    };
+
+    // Food class
+    static class Food {
+        String name;
+        String category;
+        int quantity;
+
+        Food(String name, String category, int quantity) {
+            this.name = name;
+            this.category = category;
+            this.quantity = quantity;
+        }
+    }
+
+    public static void main(String[] args) {
+
+        loadFoods();
+
+        int choice;
+
+        do {
+            System.out.println(
+                    "\n===== SMART REFRIGERATOR AI ====="
+            );
+
+            System.out.println("1. Add Food");
+            System.out.println("2. View Inventory");
+            System.out.println("3. Search Food");
+            System.out.println("4. Find Recipes");
+            System.out.println("5. Grocery List");
+            System.out.println("6. Remove Food");
+            System.out.println("7. Update Quantity");
+            System.out.println("8. Exit");
+
+            choice = readNumber("Enter your choice: ");
+
+            switch (choice) {
+                case 1:
+                    addFood();
+                    break;
+                case 2:
+                    viewInventory();
+                    break;
+                case 3:
+                    searchFood();
+                    break;
+                case 4:
+                    findRecipes();
+                    break;
+                case 5:
+                    groceryMenu();
+                    break;
+                case 6:
+                    removeFood();
+                    break;
+                case 7:
+                    updateQuantity();
+                    break;
+                case 8:
+                    System.out.println("Goodbye!");
+                    break;
+                default:
+                    System.out.println("Invalid choice.");
+            }
+
+        } while (choice != 8);
+
+        input.close();
+    }
+
+    // Read a number safely
+    static int readNumber(String message) {
+
+        while (true) {
+            System.out.print(message);
+
+            try {
+                return Integer.parseInt(
+                        input.nextLine().trim()
+                );
+            } catch (NumberFormatException e) {
+                System.out.println(
+                        "Please enter a valid number."
+                );
+            }
+        }
+    }
+
+    // Load starter foods
+    static void loadFoods() {
+
+        // Dairy
+        inventory.add(new Food("Milk", "Dairy", 2));
+        inventory.add(new Food("Cheese", "Dairy", 3));
+        inventory.add(new Food("Yogurt", "Dairy", 4));
+        inventory.add(new Food("Butter", "Dairy", 2));
+        inventory.add(new Food("Eggs", "Dairy", 12));
+
+        // Meat and Seafood
+        inventory.add(new Food("Chicken", "Meat and Seafood", 3));
+        inventory.add(new Food("Beef", "Meat and Seafood", 2));
+        inventory.add(new Food("Salmon", "Meat and Seafood", 2));
+        inventory.add(new Food("Shrimp", "Meat and Seafood", 3));
+        inventory.add(new Food("Turkey", "Meat and Seafood", 2));
+
+        // Vegetables
+        inventory.add(new Food("Broccoli", "Vegetables", 3));
+        inventory.add(new Food("Carrots", "Vegetables", 5));
+        inventory.add(new Food("Spinach", "Vegetables", 2));
+        inventory.add(new Food("Tomatoes", "Vegetables", 4));
+        inventory.add(new Food("Potatoes", "Vegetables", 6));
+        inventory.add(new Food("Onions", "Vegetables", 4));
+
+        // Fruits
+        inventory.add(new Food("Apples", "Fruits", 6));
+        inventory.add(new Food("Bananas", "Fruits", 5));
+        inventory.add(new Food("Strawberries", "Fruits", 2));
+        inventory.add(new Food("Oranges", "Fruits", 4));
+        inventory.add(new Food("Grapes", "Fruits", 2));
+
+        // Grains
+        inventory.add(new Food("Rice", "Grains", 3));
+        inventory.add(new Food("Bread", "Grains", 2));
+        inventory.add(new Food("Pasta", "Grains", 4));
+        inventory.add(new Food("Oatmeal", "Grains", 2));
+        inventory.add(new Food("Tortillas", "Grains", 2));
+
+        // Beverages
+        inventory.add(new Food("Water", "Beverages", 12));
+        inventory.add(new Food("Orange Juice", "Beverages", 2));
+        inventory.add(new Food("Apple Juice", "Beverages", 2));
+        inventory.add(new Food("Coffee", "Beverages", 1));
+        inventory.add(new Food("Tea", "Beverages", 2));
+
+        // Snacks
+        inventory.add(new Food("Chips", "Snacks", 3));
+        inventory.add(new Food("Cookies", "Snacks", 2));
+        inventory.add(new Food("Crackers", "Snacks", 3));
+        inventory.add(new Food("Popcorn", "Snacks", 2));
+
+        // Frozen Foods
+        inventory.add(new Food("Frozen Pizza", "Frozen Foods", 2));
+        inventory.add(new Food("Ice Cream", "Frozen Foods", 2));
+        inventory.add(new Food("Frozen Vegetables", "Frozen Foods", 3));
+        inventory.add(new Food("Chicken Nuggets", "Frozen Foods", 2));
+        inventory.add(new Food("Frozen Fries", "Frozen Foods", 3));
+    }
+
+    // Option 1: Add Food
+    static void addFood() {
+
+        System.out.print("Enter food name: ");
+        String name = input.nextLine().trim();
+
+        if (name.isEmpty()) {
+            System.out.println("Food name cannot be empty.");
+            return;
+        }
+
+        System.out.println("\nChoose Category:");
+
+        for (int i = 0; i < categories.length; i++) {
+            System.out.println(
+                    (i + 1) + ". " + categories[i]
+            );
+        }
+
+        int categoryChoice = readNumber(
+                "Enter category number: "
+        );
+
+        if (categoryChoice < 1 ||
+                categoryChoice > categories.length) {
+
+            System.out.println("Invalid category.");
+            return;
+        }
+
+        int quantity = readNumber("Enter quantity: ");
+
+        if (quantity < 0) {
+            System.out.println(
+                    "Quantity cannot be negative."
+            );
+            return;
+        }
+
+        inventory.add(new Food(
+                name,
+                categories[categoryChoice - 1],
+                quantity
+        ));
+
+        System.out.println(
+                name + " added successfully!"
+        );
+    }
+
+    // Option 2: View all foods by category
+    static void viewInventory() {
+
+        System.out.println(
+                "\n===== YOUR FOOD INVENTORY ====="
+        );
+
+        if (inventory.isEmpty()) {
+            System.out.println(
+                    "Your refrigerator is empty."
+            );
+            return;
+        }
+
+        for (String category : categories) {
+
+            System.out.println(
+                    "\n----- " + category + " -----"
+            );
+
+            boolean found = false;
+
+            for (int i = 0; i < inventory.size(); i++) {
+
+                Food food = inventory.get(i);
+
+                if (food.category.equals(category)) {
+
+                    System.out.println(
+                            (i + 1) + ". " + food.name +
+                                    " | Quantity: " + food.quantity
+                    );
+
+                    found = true;
+                }
+            }
+
+            if (!found) {
+                System.out.println("No foods listed.");
+            }
+        }
+    }
+
+    // Option 3: Search Food
+    static void searchFood() {
+
+        System.out.print(
+                "Enter food name to search: "
+        );
+
+        String search = input.nextLine();
+
+        boolean found = false;
+
+        for (Food food : inventory) {
+
+            if (food.name.toLowerCase().contains(
+                    search.toLowerCase())) {
+
+                System.out.println(
+                        "\nFood: " + food.name
+                );
+
+                System.out.println(
+                        "Category: " + food.category
+                );
+
+                System.out.println(
+                        "Quantity: " + food.quantity
+                );
+
+                found = true;
+            }
+        }
+
+        if (!found) {
+            System.out.println(
+                    "Food not found in refrigerator."
+            );
+        }
+    }
+
+    // Option 4: Find Recipes
+    static void findRecipes() {
+
+        if (inventory.isEmpty()) {
+            System.out.println(
+                    "No foods available."
+            );
+            return;
+        }
+
+        System.out.println(
+                "\n===== SELECT FOOD FOR RECIPES ====="
+        );
+
+        for (int i = 0; i < inventory.size(); i++) {
+
+            System.out.println(
+                    (i + 1) + ". " + inventory.get(i).name
+            );
+        }
+
+        int choice = readNumber(
+                "\nEnter food number: "
+        );
+
+        if (choice < 1 || choice > inventory.size()) {
+            System.out.println("Invalid selection.");
+            return;
+        }
+
+        Food selected = inventory.get(choice - 1);
+
+        String query = URLEncoder.encode(
+                selected.name + " recipes",
+                StandardCharsets.UTF_8
+        );
+
+        String url =
+                "https://www.google.com/search?q=" + query;
+
+        System.out.println(
+                "\nRecipes for " + selected.name
+        );
+
+        System.out.println("Recipe link: " + url);
+        System.out.println("Opening browser...");
+
+        try {
+
+            if (Desktop.isDesktopSupported()
+                    && Desktop.getDesktop().isSupported(
+                    Desktop.Action.BROWSE)) {
+
+                Desktop.getDesktop().browse(
+                        new URI(url)
+                );
+
+                System.out.println(
+                        "Recipe browser opened!"
+                );
+
+            } else {
+                System.out.println(
+                        "Open the link manually."
+                );
+            }
+
+        } catch (Exception e) {
+            System.out.println(
+                    "Unable to open browser."
+            );
+        }
+    }
+
+    // Option 5: Grocery List
+    static void groceryMenu() {
+
+        System.out.println(
+                "\n===== GROCERY LIST ====="
+        );
+
+        System.out.println("1. Add Grocery Item");
+        System.out.println("2. View Grocery List");
+        System.out.println("3. Remove Grocery Item");
+        System.out.println("4. Return to Main Menu");
+
+        int choice = readNumber(
+                "Enter your choice: "
+        );
+
+        switch (choice) {
+
+            case 1:
+                System.out.print("Enter grocery item: ");
+                String item = input.nextLine().trim();
+
+                if (!item.isEmpty()) {
+                    groceryList.add(item);
+                    System.out.println(
+                            "Item added to grocery list!"
+                    );
+                }
+                break;
+
+            case 2:
+                if (groceryList.isEmpty()) {
+                    System.out.println(
+                            "Grocery list is empty."
+                    );
+                } else {
+                    for (int i = 0;
+                         i < groceryList.size(); i++) {
+
+                        System.out.println(
+                                (i + 1) + ". " +
+                                        groceryList.get(i)
+                        );
+                    }
+                }
+                break;
+
+            case 3:
+                if (groceryList.isEmpty()) {
+                    System.out.println(
+                            "Grocery list is empty."
+                    );
+                    break;
+                }
+
+                for (int i = 0;
+                     i < groceryList.size(); i++) {
+
+                    System.out.println(
+                            (i + 1) + ". " +
+                                    groceryList.get(i)
+                    );
+                }
+
+                int remove = readNumber(
+                        "Enter item number to remove: "
+                );
+
+                if (remove >= 1 &&
+                        remove <= groceryList.size()) {
+
+                    groceryList.remove(remove - 1);
+                    System.out.println("Item removed!");
+                } else {
+                    System.out.println(
+                            "Invalid item number."
+                    );
+                }
+                break;
+
+            case 4:
+                return;
+
+            default:
+                System.out.println("Invalid choice.");
+        }
+    }
+
+    // Option 6: Remove Food
+    static void removeFood() {
+
+        if (inventory.isEmpty()) {
+            System.out.println("Inventory is empty.");
+            return;
+        }
+
+        viewInventory();
+
+        int number = readNumber(
+                "\nEnter food number to remove: "
+        );
+
+        if (number >= 1 &&
+                number <= inventory.size()) {
+
+            Food removed = inventory.remove(number - 1);
+
+            System.out.println(
+                    removed.name + " removed!"
+            );
+        } else {
+            System.out.println("Invalid food number.");
+        }
+    }
+
+    // Option 7: Update Quantity
+    static void updateQuantity() {
+
+        if (inventory.isEmpty()) {
+            System.out.println("Inventory is empty.");
+            return;
+        }
+
+        viewInventory();
+
+        int number = readNumber(
+                "\nEnter food number: "
+        );
+
+        if (number >= 1 &&
+                number <= inventory.size()) {
+
+            int quantity = readNumber(
+                    "Enter new quantity: "
+            );
+
+            if (quantity < 0) {
+                System.out.println(
+                        "Quantity cannot be negative."
+                );
+                return;
+            }
+
+            inventory.get(number - 1).quantity = quantity;
+
+            System.out.println(
+                    "Quantity updated successfully!"
+            );
+
+        } else {
+            System.out.println("Invalid food number.");
+        }
+    }
+}
+
+
+
