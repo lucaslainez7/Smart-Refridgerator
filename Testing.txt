@@ -1,0 +1,32 @@
+Recipe Finder — automated testing report
+Source: browser-enabled RecipeFinder.java
+Compilation: javac -Xlint:all; successful, no warnings.
+Environment: headless Java runtime.
+
+Recipe 1: PASS | Input: 1 -> 0 | Expected: RECIPE: SCRAMBLED EGGS; Ingredients:; Instructions:; https://www.google.com/search?q=
+Recipe 2: PASS | Input: 2 -> 0 | Expected: RECIPE: PANCAKES; Ingredients:; Instructions:; https://www.google.com/search?q=
+Recipe 3: PASS | Input: 3 -> 0 | Expected: RECIPE: GRILLED CHEESE; Ingredients:; Instructions:; https://www.google.com/search?q=
+Recipe 4: PASS | Input: 4 -> 0 | Expected: RECIPE: FRUIT SALAD; Ingredients:; Instructions:; https://www.google.com/search?q=
+Recipe 5: PASS | Input: 5 -> 0 | Expected: RECIPE: VEGETABLE STIR-FRY; Ingredients:; Instructions:; https://www.google.com/search?q=
+Recipe 6: PASS | Input: 6 -> 0 | Expected: RECIPE: GRILLED HOT DOGS; Ingredients:; Instructions:; https://www.google.com/search?q=
+Recipe 7: PASS | Input: 7 -> 0 | Expected: RECIPE: BEEF TACOS; Ingredients:; Instructions:; https://www.google.com/search?q=
+Recipe 8: PASS | Input: 8 -> 0 | Expected: RECIPE: GARLIC CHICKEN; Ingredients:; Instructions:; https://www.google.com/search?q=
+Recipe 9: PASS | Input: 9 -> 0 | Expected: RECIPE: GATORADE SLUSHIE; Ingredients:; Instructions:; https://www.google.com/search?q=
+Recipe 10: PASS | Input: 10 -> 0 | Expected: RECIPE: LEMON WATER; Ingredients:; Instructions:; https://www.google.com/search?q=
+Recipe 11: PASS | Input: 11 -> 0 | Expected: RECIPE: FRUIT SMOOTHIE; Ingredients:; Instructions:; https://www.google.com/search?q=
+Recipe 12: PASS | Input: 12 -> 0 | Expected: RECIPE: HONEY MUSTARD SAUCE; Ingredients:; Instructions:; https://www.google.com/search?q=
+Recipe 13: PASS | Input: 13 -> 0 | Expected: RECIPE: BBQ SAUCE; Ingredients:; Instructions:; https://www.google.com/search?q=
+Recipe 14: PASS | Input: 14 -> 0 | Expected: RECIPE: TUNA SALAD; Ingredients:; Instructions:; https://www.google.com/search?q=
+Letters: PASS | Input: hello -> 0 | Expected: Please enter a valid whole number
+Decimal: PASS | Input: 2.5 -> 0 | Expected: Please enter a valid whole number
+Negative: PASS | Input: -1 -> 0 | Expected: Choose a number from 0 to 14
+Out of range: PASS | Input: 15 -> 0 | Expected: Choose a number from 0 to 14
+Return to menu: PASS | Input: 3 -> 2 -> 8 -> 0 | Expected: RECIPE: GRILLED CHEESE; RECIPE: GARLIC CHICKEN
+Invalid submenu: PASS | Input: 3 -> 9 -> 0 | Expected: Invalid option
+Exit: PASS | Input: 0 | Expected: Thank you
+Closed input: PASS | Input: EOF | Expected: Input closed
+Browser fallback: PASS | Input: 3 -> 1 -> 0 | Expected: Browser opening is unavailable; https://www.google.com/search?q=grilled+cheese+recipe
+
+Result: 23/23 passed.
+Local browser launch: not independently tested; verify in IntelliJ on your Mac.
+Student should personally repeat tests and record results. Group integration not tested.
